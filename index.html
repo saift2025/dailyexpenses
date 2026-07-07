@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Weekly Ledger</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;1,9..144,500&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+<style>
+  :root{
+    --paper: #EDE6D6;
+    --paper-2: #E4DCC9;
+    --ink: #1F3A52;
+    --ink-soft: #4A5F70;
+    --teal: #16524A;
+    --teal-dark: #0E3B35;
+    --red: #B33B2E;
+    --green: #2E7D4F;
+    --gold: #A6822C;
+    --line: #C9BFA6;
+    --card: #F6F2E8;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:var(--paper);
+    color:var(--ink);
+    font-family:'IBM Plex Sans', sans-serif;
+    padding:0 0 60px 0;
+  }
+  .wrap{ max-width:920px; margin:0 auto; padding:0 24px; }
+
+  /* ---- Masthead ---- */
+  .masthead{
+    background:var(--teal);
+    color:#EFE9D8;
+    padding:36px 0 28px 0;
+    border-bottom:6px double var(--gold);
+  }
+  .masthead .wrap{ display:flex; justify-content:space-between; align-items:flex-end; flex-wrap:wrap; gap:16px; }
+  .masthead h1{
+    font-family:'Fraunces', serif;
+    font-weight:600;
+    font-size:34px;
+    margin:0 0 4px 0;
+    letter-spacing:0.3px;
+  }
+  .masthead .sub{
+    font-size:13px;
+    letter-spacing:2px;
+    text-transform:uppercase;
+    color:#B9D6CC;
+    margin:0;
+  }
+  .acct-fields{ font-family:'IBM Plex Mono', monospace; font-size:12px; color:#CFE3DC; text-align:right; line-height:1.8; }
+  .acct-fields b{ color:#EFE9D8; }
+
+  /* ---- Summary strip ---- */
+  .summary{
+    display:grid;
+    grid-template-columns:repeat(4,1fr);
+    gap:1px;
+    background:var(--line);
+    margin:24px 0 32px 0;
+    border:1px solid var(--line);
+  }
+  .summary .cell{ background:var(--card); padding:16px 18px; }
+  .summary .cell .label{ font-size:11px; text-transform:uppercase; letter-spacing:1.4px; color:var(--ink-soft); margin-bottom:6px; }
+  .summary .cell .value{ font-family:'IBM Plex Mono', monospace; font-size:20px; font-weight:600; }
+  .summary .cell .value.neg{ color:var(--red); }
+  .summary .cell .value.pos{ color:var(--green); }
+
+  /* ---- Section headers ---- */
+  .section-title{
+    font-family:'Fraunces', serif;
+    font-size:19px;
+    font-weight:600;
+    margin:0 0 14px 0;
+    display:flex;
+    align-items:baseline;
+    gap:10px;
+  }
+  .section-title .idx{ font-family:'IBM Plex Mono',monospace; font-size:12px; color:var(--gold); font-weight:500; }
+
+  .perforation{
+    border:none;
+    border-top:2px dashed var(--line);
+    margin:36px 0;
+    position:relative;
+  }
+  .perforation::before, .perforation::after{
+    content:'';
+    position:absolute;
+    top:-7px;
+    width:14px; height:14px;
+    border-radius:50%;
+    background:var(--paper);
+    border:1px solid var(--line);
+  }
+  .perforation::before{ left:-38px; }
+  .perforation::after{ right:-38px; }
+
+  /* ---- Deposit slip form ---- */
+  .slip{
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:2px;
+    padding:20px 22px 22px 22px;
+    position:relative;
+  }
+  .slip::before{
+    content:'ENTRY SLIP';
+    position:absolute;
+    top:14px; right:20px;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:10px;
+    letter-spacing:2px;
+    color:var(--line);
+  }
+  .row{ display:flex; gap:14px; flex-wrap:wrap; margin-bottom:14px; }
+  .field{ display:flex; flex-direction:column; gap:5px; flex:1; min-width:140px; }
+  .field label{ font-size:11px; text-transform:uppercase; letter-spacing:1px; color:var(--ink-soft); }
+  .field input{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:14px;
+    padding:9px 10px;
+    border:1px solid var(--line);
+    border-radius:2px;
+    background:#FBF9F3;
+    color:var(--ink);
+  }
+  .field input:focus{ outline:2px solid var(--teal); outline-offset:1px; }
+  button{
+    font-family:'IBM Plex Sans', sans-serif;
+    font-weight:600;
+    font-size:13px;
+    letter-spacing:0.4px;
+    padding:10px 18px;
+    border-radius:2px;
+    border:1px solid var(--teal);
+    background:var(--teal);
+    color:#F3EFE2;
+    cursor:pointer;
+  }
+  button:hover{ background:var(--teal-dark); }
+  button.ghost{
+    background:transparent;
+    color:var(--red);
+    border:1px solid var(--red);
+    font-size:11px;
+    padding:5px 10px;
+  }
+  button.ghost:hover{ background:rgba(179,59,46,0.08); }
+  button.gold{ border-color:var(--gold); background:var(--gold); color:#3A2E0E; }
+  button.gold:hover{ background:#8F711F; }
+
+  /* ---- Tables ---- */
+  table{ width:100%; border-collapse:collapse; font-size:13.5px; }
+  thead th{
+    text-align:left;
+    font-size:11px;
+    text-transform:uppercase;
+    letter-spacing:1px;
+    color:var(--ink-soft);
+    padding:8px 10px;
+    border-bottom:2px solid var(--ink);
+    background:var(--paper-2);
+  }
+  tbody td{
+    padding:9px 10px;
+    border-bottom:1px solid var(--line);
+    font-family:'IBM Plex Mono', monospace;
+  }
+  tbody tr:hover{ background:rgba(22,82,74,0.05); }
+  td.name{ font-family:'IBM Plex Sans', sans-serif; }
+  td.amt, th.amt{ text-align:right; }
+  td.center{ text-align:center; }
+
+  /* ---- Stamp ---- */
+  .stamp{
+    display:inline-flex;
+    align-items:center;
+    gap:5px;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:10.5px;
+    font-weight:600;
+    letter-spacing:1px;
+    padding:4px 9px;
+    border-radius:3px;
+    border:1.5px solid;
+    transform:rotate(-2deg);
+  }
+  .stamp.ok{ color:var(--green); border-color:var(--green); background:rgba(46,125,79,0.07); }
+  .stamp.over{ color:var(--red); border-color:var(--red); background:rgba(179,59,46,0.07); transform:rotate(2deg); }
+  .stamp.pending{ color:var(--ink-soft); border-color:var(--line); background:rgba(0,0,0,0.02); transform:rotate(-1deg); }
+
+  .empty-row td{ text-align:center; color:var(--ink-soft); font-family:'IBM Plex Sans',sans-serif; padding:22px; font-style:italic; }
+
+  .table-scroll{ overflow-x:auto; }
+
+  .week-actions{ display:flex; justify-content:flex-end; margin-bottom:12px; }
+
+  .sr-only{ position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0,0,0,0); }
+
+  @media (max-width:640px){
+    .masthead .wrap{ flex-direction:column; align-items:flex-start; }
+    .acct-fields{ text-align:left; }
+    .summary{ grid-template-columns:repeat(2,1fr); }
+    .perforation::before, .perforation::after{ display:none; }
+  }
+</style>
+</head>
+<body>
+<h1 class="sr-only">Weekly expense ledger: log daily expenses, set weekly budgets in rupees, and track balance against budget, with data saved online automatically.</h1>
+
+<div class="masthead">
+  <div class="wrap">
+    <div>
+      <p class="sub">Personal account book</p>
+      <h1>The Weekly Ledger</h1>
+    </div>
+    <div class="acct-fields">
+      <div>Account holder: <b>You</b></div>
+      <div>Statement period: <b id="mh-period">—</b></div>
+    </div>
+  </div>
+</div>
+
+<div class="wrap">
+
+  <div class="summary" id="summary-strip"></div>
+
+  <div class="slip" id="gs-panel" style="margin-bottom:28px;">
+    <div class="row" style="align-items:flex-end;">
+      <div class="field" style="flex:2;">
+        <label for="gs-client-id">Google OAuth Client ID</label>
+        <input type="text" id="gs-client-id" placeholder="xxxxx.apps.googleusercontent.com">
+      </div>
+      <div class="field" style="flex:2;">
+        <label for="gs-sheet-id">Google Sheet ID</label>
+        <input type="text" id="gs-sheet-id" placeholder="from the sheet's URL">
+      </div>
+      <div class="field" style="flex:0;">
+        <button id="btn-gs-connect">Sign in with Google</button>
+      </div>
+    </div>
+    <div id="gs-status" style="font-family:'IBM Plex Mono',monospace; font-size:12px; color:var(--ink-soft); margin-top:2px;"></div>
+  </div>
+
+  <div class="section-title"><span class="idx">§1</span> New entry</div>
+  <div class="slip">
+    <div class="row">
+      <div class="field">
+        <label for="in-date">Date</label>
+        <input type="date" id="in-date">
+      </div>
+      <div class="field" style="flex:2;">
+        <label for="in-name">Expense</label>
+        <input type="text" id="in-name" placeholder="Breakfast, 2W petrol, medicine...">
+      </div>
+      <div class="field">
+        <label for="in-amount">Amount (₹)</label>
+        <input type="number" id="in-amount" placeholder="0.00" min="0" step="0.01">
+      </div>
+    </div>
+    <button id="btn-add-expense">Add entry</button>
+  </div>
+
+  <hr class="perforation">
+
+  <div class="section-title"><span class="idx">§2</span> Weekly budgets</div>
+  <div class="week-actions">
+    <button class="gold" id="btn-toggle-week-form">Add a week</button>
+  </div>
+  <div class="slip" id="week-form" style="display:none; margin-bottom:18px;">
+    <div class="row">
+      <div class="field">
+        <label for="wk-start">Start date</label>
+        <input type="date" id="wk-start">
+      </div>
+      <div class="field">
+        <label for="wk-end">End date</label>
+        <input type="date" id="wk-end">
+      </div>
+      <div class="field">
+        <label for="wk-budget">Weekly budget (₹)</label>
+        <input type="number" id="wk-budget" placeholder="5000" min="0" step="1">
+      </div>
+    </div>
+    <button id="btn-add-week">Save week</button>
+  </div>
+
+  <div class="table-scroll">
+    <table>
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Date till</th>
+          <th class="center">Days</th>
+          <th class="amt">Weekly budget</th>
+          <th class="amt">Actual expense</th>
+          <th>Balance</th>
+          <th class="center">Left</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody id="weeks-body"></tbody>
+    </table>
+  </div>
+
+  <hr class="perforation">
+
+  <div class="section-title"><span class="idx">§3</span> Daily transactions</div>
+  <div class="table-scroll">
+    <table>
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Date</th>
+          <th>Expense</th>
+          <th class="amt">Amount</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody id="expenses-body"></tbody>
+    </table>
+  </div>
+
+</div>
+
+<script>
+(function(){
+  var state = { weeks: [], expenses: [] };
+  var gs = { clientId:'', sheetId:'', accessToken:'' };
+  var tokenClient = null;
+
+  function loadGsConfig(){
+    try{
+      var raw = localStorage.getItem('gs-config');
+      if(raw){
+        var c = JSON.parse(raw);
+        gs.clientId = c.clientId || '';
+        gs.sheetId = c.sheetId || '';
+      }
+    }catch(e){}
+    document.getElementById('gs-client-id').value = gs.clientId;
+    document.getElementById('gs-sheet-id').value = gs.sheetId;
+  }
+
+  function saveGsConfig(){
+    // Only the Client ID and Sheet ID are kept in this browser, for convenience -
+    // neither is a secret, and no expense data is ever stored here. Your actual
+    // ledger data lives only in your Google Sheet.
+    localStorage.setItem('gs-config', JSON.stringify({ clientId: gs.clientId, sheetId: gs.sheetId }));
+  }
+
+  function setGsStatus(msg, kind){
+    var el = document.getElementById('gs-status');
+    el.textContent = msg;
+    el.style.color = kind === 'ok' ? 'var(--green)' : (kind === 'err' ? 'var(--red)' : 'var(--ink-soft)');
+  }
+
+  function sheetsBase(){
+    return 'https://sheets.googleapis.com/v4/spreadsheets/' + gs.sheetId;
+  }
+  function authHeaders(){
+    return { 'Authorization': 'Bearer ' + gs.accessToken, 'Content-Type': 'application/json' };
+  }
+
+  function fmtINR(n){
+    if(n === null || n === undefined || isNaN(n)) return '—';
+    return '₹\u00A0' + Number(n).toLocaleString('en-IN', {minimumFractionDigits:2, maximumFractionDigits:2});
+  }
+  function fmtDate(d){
+    var dt = new Date(d + 'T00:00:00');
+    if(isNaN(dt)) return d;
+    var opts = { day:'2-digit', month:'2-digit', year:'numeric' };
+    return dt.toLocaleDateString('en-GB', opts).split('/').join('-');
+  }
+  function todayStr(){
+    var d = new Date();
+    return d.toISOString().slice(0,10);
+  }
+  function daysBetween(a,b){
+    var da = new Date(a + 'T00:00:00'), db = new Date(b + 'T00:00:00');
+    return Math.round((db - da) / 86400000);
+  }
+  function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2,7); }
+
+  async function ensureTabsExist(){
+    var res = await fetch(sheetsBase() + '?fields=sheets.properties.title', { headers: authHeaders() });
+    if(!res.ok) throw new Error('Could not read spreadsheet metadata (' + res.status + ')');
+    var json = await res.json();
+    var titles = (json.sheets || []).map(function(s){ return s.properties.title; });
+    var requests = [];
+    if(titles.indexOf('Weeks') === -1) requests.push({ addSheet: { properties: { title: 'Weeks' } } });
+    if(titles.indexOf('Expenses') === -1) requests.push({ addSheet: { properties: { title: 'Expenses' } } });
+    if(requests.length){
+      await fetch(sheetsBase() + ':batchUpdate', {
+        method: 'POST', headers: authHeaders(), body: JSON.stringify({ requests: requests })
+      });
+      await fetch(sheetsBase() + '/values/Weeks!A1:D1?valueInputOption=RAW', {
+        method: 'PUT', headers: authHeaders(),
+        body: JSON.stringify({ values: [['id','start','end','budget']] })
+      });
+      await fetch(sheetsBase() + '/values/Expenses!A1:D1?valueInputOption=RAW', {
+        method: 'PUT', headers: authHeaders(),
+        body: JSON.stringify({ values: [['id','date','name','amount']] })
+      });
+    }
+  }
+
+  async function load(){
+    if(!gs.accessToken || !gs.sheetId){
+      setGsStatus('Not connected. Fill in the fields above and click Sign in.', 'warn');
+      render();
+      return;
+    }
+    setGsStatus('Loading from Google Sheet…');
+    try{
+      await ensureTabsExist();
+      var res = await fetch(sheetsBase() + '/values:batchGet?ranges=Weeks!A2:D&ranges=Expenses!A2:D', {
+        headers: authHeaders()
+      });
+      if(!res.ok){
+        var errText = await res.text();
+        throw new Error('HTTP ' + res.status + ': ' + errText);
+      }
+      var json = await res.json();
+      var weekRows = (json.valueRanges[0].values || []);
+      var expRows = (json.valueRanges[1].values || []);
+      state.weeks = weekRows.map(function(r){
+        return { id:r[0], start:r[1], end:r[2], budget: (r[3]===undefined||r[3]==='') ? null : Number(r[3]) };
+      });
+      state.expenses = expRows.map(function(r){
+        return { id:r[0], date:r[1], name:r[2], amount: Number(r[3]) };
+      });
+      setGsStatus('Connected. Synced with your Google Sheet.', 'ok');
+    }catch(e){
+      console.error(e);
+      setGsStatus('Could not load from Google Sheet. Check the Sheet ID and that you approved access.', 'err');
+    }
+    render();
+  }
+
+  async function save(){
+    if(!gs.accessToken || !gs.sheetId){
+      setGsStatus('Not connected - nothing saved yet.', 'warn');
+      return;
+    }
+    try{
+      var weekValues = state.weeks.map(function(w){ return [w.id, w.start, w.end, w.budget===null||w.budget===undefined?'':w.budget]; });
+      var expValues = state.expenses.map(function(e){ return [e.id, e.date, e.name, e.amount]; });
+      await fetch(sheetsBase() + '/values/Weeks!A2:D10000:clear', { method:'POST', headers: authHeaders() });
+      await fetch(sheetsBase() + '/values/Expenses!A2:D10000:clear', { method:'POST', headers: authHeaders() });
+      if(weekValues.length){
+        await fetch(sheetsBase() + '/values/Weeks!A2:D' + (weekValues.length+1) + '?valueInputOption=RAW', {
+          method:'PUT', headers: authHeaders(), body: JSON.stringify({ values: weekValues })
+        });
+      }
+      if(expValues.length){
+        await fetch(sheetsBase() + '/values/Expenses!A2:D' + (expValues.length+1) + '?valueInputOption=RAW', {
+          method:'PUT', headers: authHeaders(), body: JSON.stringify({ values: expValues })
+        });
+      }
+      setGsStatus('Saved to your Google Sheet.', 'ok');
+    }catch(e){
+      console.error(e);
+      setGsStatus('Could not save to Google Sheet.', 'err');
+    }
+  }
+
+  function expenseTotalForRange(start, end){
+    var total = 0;
+    state.expenses.forEach(function(e){
+      if(e.date >= start && e.date <= end) total += Number(e.amount);
+    });
+    return total;
+  }
+
+  function renderSummary(){
+    var totalBudget = 0, totalActual = 0, hasBudget = false;
+    var today = todayStr();
+    var currentWeek = null;
+    state.weeks.forEach(function(w){
+      if(w.budget !== null && w.budget !== undefined && w.budget !== ''){
+        hasBudget = true;
+        totalBudget += Number(w.budget);
+      }
+      totalActual += expenseTotalForRange(w.start, w.end);
+      if(today >= w.start && today <= w.end) currentWeek = w;
+    });
+    var totalAllExpenses = state.expenses.reduce(function(s,e){ return s + Number(e.amount); }, 0);
+    var balance = hasBudget ? (totalBudget - totalActual) : null;
+
+    var cwBudget = currentWeek ? Number(currentWeek.budget || 0) : null;
+    var cwActual = currentWeek ? expenseTotalForRange(currentWeek.start, currentWeek.end) : 0;
+    var cwBalance = (currentWeek && cwBudget) ? (cwBudget - cwActual) : null;
+
+    document.getElementById('mh-period').textContent = currentWeek ?
+      (fmtDate(currentWeek.start) + ' – ' + fmtDate(currentWeek.end)) : '—';
+
+    var cells = [
+      { label:'This week budget', value: currentWeek ? fmtINR(cwBudget) : '—' },
+      { label:'This week spent', value: currentWeek ? fmtINR(cwActual) : fmtINR(0) },
+      { label:'This week balance', value: cwBalance === null ? '—' : fmtINR(cwBalance), cls: cwBalance===null?'':(cwBalance<0?'neg':'pos') },
+      { label:'Total logged (all time)', value: fmtINR(totalAllExpenses) }
+    ];
+    var html = cells.map(function(c){
+      return '<div class="cell"><div class="label">'+c.label+'</div><div class="value '+(c.cls||'')+'">'+c.value+'</div></div>';
+    }).join('');
+    document.getElementById('summary-strip').innerHTML = html;
+  }
+
+  function renderWeeks(){
+    var body = document.getElementById('weeks-body');
+    if(state.weeks.length === 0){
+      body.innerHTML = '<tr class="empty-row"><td colspan="8">No weeks set up yet. Add one above to start tracking a budget.</td></tr>';
+      return;
+    }
+    var sorted = state.weeks.slice().sort(function(a,b){ return a.start.localeCompare(b.start); });
+    var today = todayStr();
+    var rows = sorted.map(function(w, i){
+      var days = daysBetween(w.start, w.end) + 1;
+      var actual = expenseTotalForRange(w.start, w.end);
+      var hasBudget = w.budget !== null && w.budget !== undefined && w.budget !== '';
+      var balance = hasBudget ? (Number(w.budget) - actual) : null;
+      var left;
+      if(today < w.start) left = days;
+      else if(today > w.end) left = 0;
+      else left = Math.max(0, daysBetween(today, w.end));
+
+      var stampHtml;
+      if(!hasBudget){
+        stampHtml = '<span class="stamp pending">no budget</span>';
+      } else if(balance < 0){
+        stampHtml = '<span class="stamp over">over</span> ' + fmtINR(balance);
+      } else {
+        stampHtml = '<span class="stamp ok">ok</span> ' + fmtINR(balance);
+      }
+
+      return '<tr>' +
+        '<td>'+(i+1)+'</td>' +
+        '<td>'+fmtDate(w.end)+'</td>' +
+        '<td class="center">'+days+'</td>' +
+        '<td class="amt">'+(hasBudget ? fmtINR(w.budget) : '—')+'</td>' +
+        '<td class="amt">'+(actual>0 ? fmtINR(actual) : '—')+'</td>' +
+        '<td>'+stampHtml+'</td>' +
+        '<td class="center">'+left+'</td>' +
+        '<td><button class="ghost" data-delweek="'+w.id+'">Remove</button></td>' +
+        '</tr>';
+    });
+    body.innerHTML = rows.join('');
+  }
+
+  function renderExpenses(){
+    var body = document.getElementById('expenses-body');
+    if(state.expenses.length === 0){
+      body.innerHTML = '<tr class="empty-row"><td colspan="5">No expenses logged yet. Add your first entry above.</td></tr>';
+      return;
+    }
+    var sorted = state.expenses.slice().sort(function(a,b){
+      if(a.date !== b.date) return a.date.localeCompare(b.date);
+      return (a.order||0) - (b.order||0);
+    });
+    var rows = sorted.map(function(e, i){
+      return '<tr>' +
+        '<td>'+(i+1)+'</td>' +
+        '<td>'+fmtDate(e.date)+'</td>' +
+        '<td class="name">'+escapeHtml(e.name)+'</td>' +
+        '<td class="amt">'+fmtINR(e.amount)+'</td>' +
+        '<td><button class="ghost" data-delexp="'+e.id+'">Remove</button></td>' +
+        '</tr>';
+    });
+    body.innerHTML = rows.join('');
+  }
+
+  function escapeHtml(s){
+    var d = document.createElement('div');
+    d.textContent = s;
+    return d.innerHTML;
+  }
+
+  function render(){
+    renderSummary();
+    renderWeeks();
+    renderExpenses();
+  }
+
+  document.getElementById('in-date').value = todayStr();
+
+  document.getElementById('btn-add-expense').addEventListener('click', function(){
+    var date = document.getElementById('in-date').value;
+    var name = document.getElementById('in-name').value.trim();
+    var amount = document.getElementById('in-amount').value;
+    if(!date || !name || !amount || isNaN(amount) || Number(amount) < 0){
+      alert('Enter a date, an expense name, and a valid amount.');
+      return;
+    }
+    state.expenses.push({ id: uid(), date: date, name: name, amount: Number(amount), order: Date.now() });
+    document.getElementById('in-name').value = '';
+    document.getElementById('in-amount').value = '';
+    document.getElementById('in-name').focus();
+    save();
+    render();
+  });
+
+  document.getElementById('btn-toggle-week-form').addEventListener('click', function(){
+    var f = document.getElementById('week-form');
+    f.style.display = (f.style.display === 'none') ? 'block' : 'none';
+    if(f.style.display === 'block' && !document.getElementById('wk-start').value){
+      var lastEnd = state.weeks.slice().sort(function(a,b){return a.end.localeCompare(b.end);}).pop();
+      var start = todayStr();
+      if(lastEnd){
+        var nd = new Date(lastEnd.end + 'T00:00:00');
+        nd.setDate(nd.getDate() + 1);
+        start = nd.toISOString().slice(0,10);
+      }
+      var endDate = new Date(start + 'T00:00:00');
+      endDate.setDate(endDate.getDate() + 6);
+      document.getElementById('wk-start').value = start;
+      document.getElementById('wk-end').value = endDate.toISOString().slice(0,10);
+    }
+  });
+
+  document.getElementById('btn-add-week').addEventListener('click', function(){
+    var start = document.getElementById('wk-start').value;
+    var end = document.getElementById('wk-end').value;
+    var budget = document.getElementById('wk-budget').value;
+    if(!start || !end || start > end){
+      alert('Enter a valid start and end date.');
+      return;
+    }
+    state.weeks.push({ id: uid(), start: start, end: end, budget: budget === '' ? null : Number(budget) });
+    document.getElementById('wk-start').value = '';
+    document.getElementById('wk-end').value = '';
+    document.getElementById('wk-budget').value = '';
+    document.getElementById('week-form').style.display = 'none';
+    save();
+    render();
+  });
+
+  document.getElementById('weeks-body').addEventListener('click', function(ev){
+    var id = ev.target.getAttribute('data-delweek');
+    if(id){
+      if(confirm('Remove this week? Its budget setting will be lost, but expenses stay in the ledger.')){
+        state.weeks = state.weeks.filter(function(w){ return w.id !== id; });
+        save();
+        render();
+      }
+    }
+  });
+
+  document.getElementById('expenses-body').addEventListener('click', function(ev){
+    var id = ev.target.getAttribute('data-delexp');
+    if(id){
+      state.expenses = state.expenses.filter(function(e){ return e.id !== id; });
+      save();
+      render();
+    }
+  });
+
+  document.getElementById('btn-gs-connect').addEventListener('click', function(){
+    gs.clientId = document.getElementById('gs-client-id').value.trim();
+    gs.sheetId = document.getElementById('gs-sheet-id').value.trim();
+    if(!gs.clientId || !gs.sheetId){
+      alert('Enter both the OAuth Client ID and the Google Sheet ID first.');
+      return;
+    }
+    saveGsConfig();
+    if(typeof google === 'undefined' || !google.accounts){
+      setGsStatus('Google sign-in library did not load. Check your connection.', 'err');
+      return;
+    }
+    tokenClient = google.accounts.oauth2.initTokenClient({
+      client_id: gs.clientId,
+      scope: 'https://www.googleapis.com/auth/spreadsheets',
+      callback: function(resp){
+        if(resp.error){
+          setGsStatus('Sign-in failed: ' + resp.error, 'err');
+          return;
+        }
+        gs.accessToken = resp.access_token;
+        load();
+      }
+    });
+    tokenClient.requestAccessToken();
+  });
+
+  loadGsConfig();
+  render();
+})();
+</script>
+
+</body>
+</html>
